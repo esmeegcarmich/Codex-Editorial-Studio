@@ -2,10 +2,10 @@ import * as React from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { readFile } from "node:fs/promises";
-import { exec } from "node:child_process";
+import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
-const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
 
 const getBusinessName = createServerFn({ method: "GET" }).handler(async () => {
   try {
@@ -99,7 +99,8 @@ except Exception as e:
 `;
 
   try {
-    const { stdout } = await execAsync(`python3 -c ${JSON.stringify(pythonScript)}`, {
+    // No shell: form input must never be interpreted as a command.
+    const { stdout } = await execFileAsync("python3", ["-c", pythonScript], {
       timeout: 10_000,
     });
     return stdout.trim() === "OK";
